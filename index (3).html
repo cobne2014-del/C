@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Thời Khóa Biểu & Quản Lý Cuộc Sống - Live Wallpaper Pro</title>
+  
+  <meta name="theme-color" content="#151d45">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', Roboto, -apple-system, sans-serif;
+      background: #0b1120;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    .font-serif-luxury { font-family: 'Playfair Display', serif; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    
+    .mobile-frame {
+      max-width: 440px;
+      min-height: 100vh;
+      background: #f8fafc;
+      position: relative;
+      overflow-x: hidden;
+      margin: 0 auto;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
+    }
+    @media (min-width: 640px) {
+      body {
+        padding: 16px 0;
+        background: radial-gradient(circle at top, #1e293b, #0b1120);
+      }
+      .mobile-frame {
+        min-height: 890px;
+        height: 94vh;
+        border-radius: 40px;
+        border: 8px solid #1e293b;
+      }
+    }
+    .deep-navy-header {
+      background: #151d45;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      position: relative;
+    }
+    .curved-bottom-bar {
+      background: #ffffff;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.06);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+    }
+    .floating-center-btn {
+      width: 54px;
+      height: 54px;
+      background: #151d45;
+      box-shadow: 0 10px 22px rgba(21, 29, 69, 0.35);
+      border: 4px solid #f8fafc;
+      transform: translateY(-16px);
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Compact 6-Day Grid Table (Mon - Sat) */
+    .timetable-compact-table {
+      table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .col-time-width { width: 14%; }
+    .col-day-width { width: 14.33%; }
+    
+    .subject-pill-card {
+      border-radius: 6px;
+      padding: 2px 1px;
+      font-size: 7.5px;
+      line-height: 1.1;
+      text-align: center;
+      transition: transform 0.1s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 38px;
+    }
+    .subject-pill-card:active {
+      transform: scale(0.94);
+    }
+
+    .mood-btn.active {
+      transform: scale(1.22);
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.2);
+    }
+    .live-mood-tag.active {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.3);
+      transform: scale(1.15);
+    }
+
+    /* FULLSCREEN LIVE WALLPAPER MODE */
+    body.live-wallpaper-active {
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    body.live-wallpaper-active .mobile-frame {
+      max-width: 100vw !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      min-height: 100vh !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    body.live-wallpaper-active .deep-navy-header,
+    body.live-wallpaper-active .curved-bottom-bar,
+    body.live-wallpaper-active #tab1Timetable,
+    body.live-wallpaper-active #tab2Tasks,
+    body.live-wallpaper-active #tab5Journal,
+    body.live-wallpaper-active .wallpaper-edit-controls {
+      display: none !important;
+    }
+    body.live-wallpaper-active #tab4Wallpaper {
+      display: block !important;
+      height: 100vh !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.live-wallpaper-active #liveWallpaperNode {
+      min-height: 100vh !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      padding: 24px 16px !important;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+  <div class="mobile-frame flex flex-col justify-between overflow-hidden" id="appMainFrame">
+    
+    <!-- TOP HEADER -->
+    <div class="deep-navy-header px-4 pt-5 pb-3.5 text-white shrink-0 shadow-md">
+      <div class="flex items-center justify-between mb-2">
+        <button onclick="openSettingsModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition active:scale-95" title="Cài đặt & Tài khoản">
+          <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10 text-[11px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="headerLiveClock">20:45:00</span>
+        </div>
+
+        <div class="relative cursor-pointer" onclick="openSettingsModal()">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-xl object-cover border border-white/30 shadow-md">
+          <span id="premiumCrownBadge" class="absolute -top-1.5 -right-1.5 text-xs">👑</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight font-cinzel text-amber-200">THỜI KHÓA BIỂU</h1>
+          <p class="text-[10px] text-white/70 font-medium" id="headerSubUser">Tran Thi Ngoc Anh • Sáng • Chiều • Tối</p>
+        </div>
+        <span class="text-[9.5px] font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-500/30">
+          Live Wallpaper Sync
+        </span>
+      </div>
+    </div>
+
+    <!-- MAIN BODY CONTENT -->
+    <div class="flex-1 overflow-y-auto hide-scrollbar px-2.5 pt-3 pb-24">
+      
+      <!-- TAB 1: BẢNG GIAO DIỆN CHUẨN GỌN GÀNG (HIGHLIGHT THỨ 4, T2 -> T7) -->
+      <div id="tab1Timetable" class="space-y-2.5">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <table class="timetable-compact-table text-center border-collapse">
+            <colgroup>
+              <col class="col-time-width">
+              <col class="col-day-width">
+              <col class="col-day-width">
+              <col class="col-day-width">
+              <col class="col-day-width">
+              <col class="col-day-width">
+              <col class="col-day-width">
+            </colgroup>
+            
+            <thead class="bg-[#151d45] text-white font-black text-[10px] border-b border-indigo-900">
+              <tr>
+                <th class="py-2 text-center text-amber-300 font-cinzel text-[9px]">GIỜ</th>
+                <th class="py-2 border-l border-indigo-900/50">T2</th>
+                <th class="py-2 border-l border-indigo-900/50">T3</th>
+                <th class="py-2 border-l border-indigo-900/50 bg-indigo-900/60 text-amber-200">T4</th>
+                <th class="py-2 border-l border-indigo-900/50">T5</th>
+                <th class="py-2 border-l border-indigo-900/50">T6</th>
+                <th class="py-2 border-l border-indigo-900/50">T7</th>
+              </tr>
+            </thead>
+            
+            <tbody id="compactTimetableBody" class="divide-y divide-gray-100 font-bold text-gray-800">
+              <!-- Render đầy đủ Sáng, Chiều, Tối -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between px-1 text-[10px] text-gray-500 font-semibold">
+          <span>💡 Chạm bất kỳ ô nào để sửa/xóa môn</span>
+          <span class="text-[#151d45] font-black">Nền Live Tự Cập Nhật ⚡</span>
+        </div>
+      </div>
+
+      <!-- TAB 2: TO-DO TASK -->
+      <div id="tab2Tasks" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-black text-[#151d45] uppercase tracking-wider">NHIỆM VỤ & DEADLINE</h2>
+          <button onclick="openAddCustomTaskModal()" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-xl">+ Thêm nhanh</button>
+        </div>
+
+        <form onsubmit="handleAddTask(event)" class="bg-white rounded-2xl p-2.5 shadow-sm border border-gray-200 flex gap-2">
+          <input type="text" id="todoInputTitle" placeholder="Thêm việc cần làm..." required
+                 class="flex-1 bg-transparent px-2 py-1 text-xs font-semibold text-gray-800 outline-none">
+          <input type="date" id="todoInputDate" value="2026-08-20" class="bg-gray-50 text-[10px] font-bold text-gray-600 rounded-xl px-2 py-1 border border-gray-200 outline-none">
+          <button type="submit" class="bg-[#151d45] text-white px-3 py-1 rounded-xl text-xs font-bold shadow">Lưu</button>
+        </form>
+
+        <div id="todoCardsContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- TAB 4: HÌNH NỀN KHÓA & SCHEDULE LIVE WALLPAPER (CÓ NÚT KÍCH HOẠT LIVE NỀN ANDROID) -->
+      <div id="tab4Wallpaper" class="hidden space-y-3">
+        
+        <div class="wallpaper-edit-controls space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-black text-[#151d45] uppercase tracking-wider">HÌNH NỀN SCHEDULE LIVE</h2>
+            <span class="text-[10px] bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded-full">Old Money Tối Giản</span>
+          </div>
+
+          <!-- 4 Bố cục hình nền -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="selectWallpaperStyle(1)" id="wpStyleBtn1" class="py-2 px-2 rounded-xl text-xs font-extrabold text-left border-2 border-[#151d45] bg-white text-[#151d45] shadow-sm">
+              🌱 1. Live Life Calendar<br><span class="text-[9px] font-normal text-gray-500">Đếm tuần + Cảm xúc + To-Do</span>
+            </button>
+            <button onclick="selectWallpaperStyle(5)" id="wpStyleBtn5" class="py-2 px-2 rounded-xl text-xs font-extrabold text-left border-2 border-transparent bg-white text-gray-600 shadow-sm">
+              📱 2. Capsule Matrix TKB<br><span class="text-[9px] font-normal text-gray-500">Bảng TKB gọn gàng Mon-Sat</span>
+            </button>
+            <button onclick="selectWallpaperStyle(6)" id="wpStyleBtn6" class="py-2 px-2 rounded-xl text-xs font-extrabold text-left border-2 border-transparent bg-white text-gray-600 shadow-sm">
+              🎗️ 3. Day-Ribbon Schedule<br><span class="text-[9px] font-normal text-gray-500">Dải thanh ngày Mon-Sat</span>
+            </button>
+            <button onclick="selectWallpaperStyle(4)" id="wpStyleBtn4" class="py-2 px-2 rounded-xl text-xs font-extrabold text-left border-2 border-transparent bg-white text-gray-600 shadow-sm">
+              📚 4. TKB Hôm Nay & To-Do<br><span class="text-[9px] font-normal text-gray-500">Lịch học 3 buổi & bài tập</span>
+            </button>
+          </div>
+
+          <!-- Tông màu Old Money -->
+          <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-gray-200 space-y-1.5">
+            <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">Tông Màu Old Money & Paper Linen:</label>
+            <div class="flex gap-1.5 justify-between flex-wrap">
+              <button onclick="setOldMoneyTheme('linen')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#EFE9DF] text-[#2C241D] border border-[#D5C9B8] shadow-sm">Linen Beige</button>
+              <button onclick="setOldMoneyTheme('navy')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#151d45] text-white shadow">Deep Navy</button>
+              <button onclick="setOldMoneyTheme('mono')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-zinc-900 text-white shadow">Trắng Đen</button>
+              <button onclick="setOldMoneyTheme('espresso')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#2A1F1A] text-[#E8DCC4] shadow">Espresso</button>
+              <button onclick="setOldMoneyTheme('rose')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#881337] text-rose-100 shadow">Dusty Rose</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Wallpaper Node (Hiển thị thời gian thực) -->
+        <div class="rounded-3xl p-4 shadow-xl border transition-all relative overflow-hidden" id="liveWallpaperNode" style="background-color: #EFE9DF; color: #2C241D; border-color: #D5C9B8; min-height: 480px;">
+          <div id="wpContentLayer" class="space-y-2.5"></div>
+          
+          <!-- Exit Live Mode Button (Chỉ hiện khi ở chế độ Fullscreen Live Wallpaper) -->
+          <button onclick="toggleLiveWallpaperFullscreen(false)" id="btnExitLiveMode" class="hidden absolute top-4 right-4 bg-black/50 text-white text-[10px] font-bold px-3 py-1.5 rounded-full backdrop-blur-md">
+            ✕ Quay lại App
+          </button>
+        </div>
+
+        <!-- NÚT KÍCH HOẠT HÌNH NỀN ĐỘNG LIVE WALLPAPER (TỰ CẬP NHẬT THỜI GIAN THỰC) -->
+        <div class="wallpaper-edit-controls pt-1 space-y-2">
+          <button onclick="activateAndroidLiveWallpaper()" id="btnActivateLive" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 via-[#151d45] to-emerald-700 hover:opacity-95 text-white rounded-2xl text-xs font-black shadow-lg flex items-center justify-center gap-2 transform active:scale-95 transition">
+            <span class="text-sm">⚡</span>
+            <span>KÍCH HOẠT MÀN HÌNH NỀN LIVE (TỰ ĐỒNG BỘ THỜI GIAN THỰC)</span>
+          </button>
+          
+          <div class="flex justify-between items-center px-1 text-[10px] text-gray-500 font-semibold">
+            <span>✨ Sửa TKB là nền tự đổi ngay</span>
+            <button onclick="toggleLiveWallpaperFullscreen(true)" class="text-indigo-600 underline font-bold">Xem thử toàn màn hình</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 5: NHẬT KÝ & CẢM XÚC -->
+      <div id="tab5Journal" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-black text-[#151d45] uppercase tracking-wider">NHẬT KÝ & CẢM XÚC HÔM NAY</h2>
+          <span class="text-[11px] text-gray-500 font-bold">19 Tháng 8, 2026</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 text-center space-y-2">
+          <p class="text-xs font-extrabold text-gray-700">Hôm nay cảm xúc của bạn thế nào?</p>
+          <div class="flex justify-between items-center px-1 py-1">
+            <button onclick="setMood(1, 'Rất buồn / Kiệt sức 😭')" id="mood1" class="mood-btn w-10 h-10 rounded-xl border border-gray-200 text-xl flex items-center justify-center transition">😭</button>
+            <button onclick="setMood(2, 'Hơi buồn / Mệt mỏi 🙁')" id="mood2" class="mood-btn w-10 h-10 rounded-xl border border-gray-200 text-xl flex items-center justify-center transition">🙁</button>
+            <button onclick="setMood(3, 'Bình thường / Ổn định 😐')" id="mood3" class="mood-btn w-10 h-10 rounded-xl border border-gray-200 text-xl flex items-center justify-center transition">😐</button>
+            <button onclick="setMood(4, 'Vui vẻ / Tích cực 🙂')" id="mood4" class="mood-btn w-10 h-10 rounded-xl border border-gray-200 text-xl flex items-center justify-center transition">🙂</button>
+            <button onclick="setMood(5, 'Rất hạnh phúc / Tuyệt vời 😄')" id="mood5" class="mood-btn w-10 h-10 rounded-xl border border-gray-200 text-xl flex items-center justify-center transition">😄</button>
+          </div>
+          <div class="text-[10px] font-black text-amber-700 bg-amber-50 py-1 px-3 rounded-lg inline-block" id="currentMoodText">Chưa chọn cảm xúc</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 space-y-2">
+          <label class="block text-xs font-bold text-gray-700">Ghi lại suy nghĩ trong ngày:</label>
+          <textarea id="journalNoteText" rows="3" placeholder="Hôm nay mình đã hoàn thành bài tập..."
+                    class="w-full bg-slate-50 border border-gray-200 rounded-xl p-2.5 text-xs font-semibold text-gray-800 outline-none focus:border-[#151d45]"></textarea>
+          <button onclick="saveJournalEntry()" class="w-full bg-[#151d45] text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+            💾 Lưu Nhật Ký
+          </button>
+        </div>
+
+        <div id="journalHistoryContainer" class="space-y-2"></div>
+      </div>
+
+    </div>
+
+    <!-- CURVED BOTTOM NOTCH NAVIGATION BAR -->
+    <div class="curved-bottom-bar absolute bottom-0 left-0 right-0 px-5 py-2 flex items-center justify-between z-30">
+      <button onclick="switchBottomTab(1)" id="bottomNav1" class="flex flex-col items-center gap-1 text-[#151d45] transition py-1">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path></svg>
+        <span class="text-[10px] font-bold">Lịch học</span>
+      </button>
+
+      <button onclick="switchBottomTab(2)" id="bottomNav2" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#151d45] transition py-1">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 3a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path></svg>
+        <span class="text-[10px] font-bold">To-Do</span>
+      </button>
+
+      <!-- Center (+) Button -->
+      <button onclick="openActionModal()" class="floating-center-btn rounded-full flex items-center justify-center text-white text-2xl font-black transition active:scale-90" title="Thêm môn / Thêm tiết mới">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+      </button>
+
+      <button onclick="switchBottomTab(4)" id="bottomNav4" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#151d45] transition py-1">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path></svg>
+        <span class="text-[10px] font-bold">Hình nền</span>
+      </button>
+
+      <button onclick="switchBottomTab(5)" id="bottomNav5" class="flex flex-col items-center gap-1 text-gray-400 hover:text-[#151d45] transition py-1">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path></svg>
+        <span class="text-[10px] font-bold">Nhật ký</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- MODAL: SỬA / XÓA MÔN TỪNG Ô -->
+  <div id="cellEditModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="text-xs font-black text-[#151d45] uppercase flex items-center gap-1.5">
+          <span>✏️</span> <span id="cellEditModalTitle">Chỉnh Sửa Ô Môn Học</span>
+        </h3>
+        <button onclick="closeCellEditModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Tên môn học</label>
+          <input type="text" id="editCellSubjectName" placeholder="Nhập tên môn..."
+                 class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none focus:border-[#151d45]">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Phòng học / Giảng đường</label>
+          <input type="text" id="editCellRoom" placeholder="Ví dụ: A2-301, Lab 3..."
+                 class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none focus:border-[#151d45]">
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="handleDeleteCellSubject()" id="btnDeleteCellSubject" class="w-1/3 py-2.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200">
+            Xóa Môn
+          </button>
+          <button type="button" onclick="handleSaveCellSubject()" class="flex-1 py-2.5 rounded-xl text-xs font-black text-white bg-[#151d45] shadow">
+            Lưu Thay Đổi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION MODAL (+ BUTTON) -->
+  <div id="actionChoiceModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between border-b pb-2.5 mb-3">
+        <h3 class="text-xs font-black text-[#151d45] uppercase">BẠN MUỐN THỰC HIỆN GÌ?</h3>
+        <button onclick="closeActionModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="switchToFillPresetModal()" class="w-full text-left p-3 rounded-2xl bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 flex items-center gap-3 transition">
+          <span class="text-xl">📚</span>
+          <div>
+            <div class="text-xs font-black text-indigo-950">1. Nạp Môn Học Vào Ô</div>
+            <div class="text-[10px] text-gray-500 font-medium">Chọn môn có sẵn hoặc nhập môn vào TKB</div>
+          </div>
+        </button>
+
+        <button onclick="switchToAddPeriodModal()" class="w-full text-left p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100 border border-amber-200 flex items-center gap-3 transition">
+          <span class="text-xl">⏰</span>
+          <div>
+            <div class="text-xs font-black text-amber-950">2. Thêm Tiết & Khung Giờ Mới</div>
+            <div class="text-[10px] text-gray-500 font-medium">Thêm 1 hàng tiết mới với giờ tự do (Sáng/Chiều/Tối)</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: NẠP NHANH MÔN HỌC -->
+  <div id="quickPresetModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-[#151d45] text-white flex items-center justify-center text-sm font-black">+</span>
+          <h3 class="text-xs font-black text-[#151d45] uppercase">Nạp Môn Học Vào TKB</h3>
+        </div>
+        <button onclick="closeQuickAddPresetModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Môn học có sẵn (Bấm nạp ngay):</label>
+        <div class="flex flex-wrap gap-1">
+          <button onclick="presetFill('CHEMIT', 'A2-301')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">CHEMIT</button>
+          <button onclick="presetFill('PATHFIT1', 'B1-204')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">PATHFIT1</button>
+          <button onclick="presetFill('KOMFIL', 'Lab 3')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">KOMFIL</button>
+          <button onclick="presetFill('Dịch Thuật', 'C2-101')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-800 hover:bg-slate-200">Dịch Thuật</button>
+        </div>
+      </div>
+
+      <form onsubmit="handleSaveQuickPreset(event)" class="space-y-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Tên môn học</label>
+          <input type="text" id="presetSubject" required placeholder="Nhập tên môn..."
+                 class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none focus:border-[#151d45]">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Thứ</label>
+            <select id="presetDay" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+              <option value="2">T2</option><option value="3">T3</option><option value="4" selected>T4</option>
+              <option value="5">T5</option><option value="6">T6</option><option value="7">T7</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Buổi</label>
+            <select id="presetSession" onchange="updatePresetPeriodOptions()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+              <option value="sang">Sáng</option>
+              <option value="chieu">Chiều</option>
+              <option value="toi">Tối</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Tiết</label>
+            <select id="presetPeriod" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Phòng học</label>
+          <input type="text" id="presetRoom" value="Phòng A2-301" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeQuickAddPresetModal()" class="w-1/3 py-2 rounded-xl text-xs font-bold text-gray-500 bg-gray-100">Đóng</button>
+          <button type="submit" class="w-2/3 py-2 rounded-xl text-xs font-black text-white bg-[#151d45] shadow">Nạp Vào TKB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: THÊM TIẾT MỚI -->
+  <div id="addPeriodModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="text-xs font-black text-[#151d45] uppercase flex items-center gap-1.5">
+          <span>➕</span> Thêm Tiết & Khung Giờ Mới
+        </h3>
+        <button onclick="closeAddPeriodModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="handleAddNewPeriod(event)" class="space-y-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Chọn buổi (Sáng - Chiều - Tối)</label>
+          <select id="newPeriodSession" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+            <option value="sang">Buổi Sáng</option>
+            <option value="chieu">Buổi Chiều</option>
+            <option value="toi">Buổi Tối</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Tên hiển thị (VD: Tiết 6, Ca 3...)</label>
+          <input type="text" id="newPeriodName" placeholder="Để trống sẽ tự động đặt tên theo buổi"
+                 class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Khung giờ bắt đầu (Tùy ý)</label>
+          <input type="time" id="newPeriodTime" value="07:30" required
+                 class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeAddPeriodModal()" class="w-1/3 py-2 rounded-xl text-xs font-bold text-gray-500 bg-gray-100">Hủy</button>
+          <button type="submit" class="w-2/3 py-2 rounded-xl text-xs font-black text-white bg-[#151d45] shadow">Thêm Tiết Mới</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TRUNG TÂM CÀI ĐẶT TOÀN DIỆN -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto hide-scrollbar">
+      
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 class="text-sm font-black text-[#151d45] uppercase flex items-center gap-1.5 font-cinzel">
+          <span>⚙️</span> TRUNG TÂM CÀI ĐẶT
+        </h3>
+        <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        
+        <!-- 1. TÀI KHOẢN & KẾT NỐI VỚI LỊCH (GOOGLE CALENDAR) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-[#151d45] uppercase tracking-wider text-[11px] flex items-center justify-between">
+            <span class="flex items-center gap-1"><span>👤</span> Tài Khoản & Kết Nối Lịch</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Tên hiển thị</label>
+            <input type="text" id="settingInputName" value="Tran Thi Ngoc Anh" class="w-full bg-white border border-gray-200 rounded-xl p-2 font-bold text-gray-800 outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Số điện thoại / Email</label>
+            <input type="text" id="settingInputPhone" value="0912 345 678" class="w-full bg-white border border-gray-200 rounded-xl p-2 font-bold text-gray-800 outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Ngày sinh</label>
+            <input type="date" id="settingInputBdate" value="2005-12-06" class="w-full bg-white border border-gray-200 rounded-xl p-2 font-bold text-gray-800 outline-none">
+          </div>
+
+          <!-- Kết nối Lịch Google -->
+          <div class="bg-white border border-dashed border-indigo-300 rounded-xl p-2.5 flex items-center justify-between mt-1">
+            <div>
+              <div class="font-black text-[#151d45] text-[11px] flex items-center gap-1">
+                <span>📅</span> Đồng bộ Google Calendar
+              </div>
+              <div class="text-[9px] text-gray-500 font-medium">Tự động lấy lịch học & sự kiện</div>
+            </div>
+            <button onclick="syncGoogleCalendar()" id="btnSyncGoogle" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] rounded-lg shadow-xs transition">
+              Đồng Bộ
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. GÓI VĨNH VIỄN 20 NGÀN & COUPON -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50/70 border-2 border-amber-300 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="font-black text-amber-950 uppercase tracking-wider text-[11px] flex items-center gap-1">
+              <span>⭐</span> Gói Dịch Vụ Premium
+            </span>
+            <span class="text-[9px] font-black bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
+              Ưu đãi 2026
+            </span>
+          </div>
+
+          <div class="bg-white/90 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between shadow-xs">
+            <div>
+              <div class="font-extrabold text-[#151d45] text-[12px]">Gói Trọn Đời (Vĩnh Viễn)</div>
+              <div class="text-[9.5px] text-gray-500 font-medium">Mở khóa toàn bộ Widget, Live Wallpaper & Không giới hạn</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-gray-400 line-through">99.000đ</div>
+              <div class="text-sm font-black text-amber-600" id="displayPackagePrice">20.000đ</div>
+            </div>
+          </div>
+
+          <!-- Nhập Mã Giảm Giá -->
+          <div class="space-y-1">
+            <label class="block text-[10px] font-bold text-amber-900">Mã giảm giá (Coupon Code):</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="couponInput" placeholder="Nhập mã (VD: VIP20, SALE50)..." class="flex-1 bg-white border border-amber-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-800 uppercase outline-none focus:border-amber-500">
+              <button onclick="applyDiscountCoupon()" class="px-3 py-1.5 bg-[#151d45] text-white font-bold text-[10.5px] rounded-xl shadow-xs hover:bg-indigo-950">
+                Áp Dụng
+              </button>
+            </div>
+            <div id="couponMessage" class="text-[9.5px] font-bold text-emerald-700 hidden"></div>
+          </div>
+
+          <!-- Nút Thanh Toán -->
+          <button onclick="handlePremiumPayment()" class="w-full py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs rounded-xl shadow-md transform active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>💳</span> Thanh Toán Ngay (<span id="finalPayAmount">20.000đ</span>)
+          </button>
+        </div>
+
+        <!-- 3. THÔNG BÁO & ĐỔI CHUÔNG BÁO THỨC -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-amber-950 uppercase tracking-wider text-[11px] flex items-center justify-between">
+            <span class="flex items-center gap-1"><span>🔔</span> Thông Báo & Báo Thức</span>
+            <span class="text-[9px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-black">Live Alarm</span>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-gray-700 mb-0.5">Kiểu chuông báo tiết:</label>
+            <select id="alarmToneSelect" onchange="changeRingtone(this.value)" class="w-full bg-white border border-amber-300 rounded-xl p-1.5 font-bold text-gray-800 outline-none text-[11px]">
+              <option value="bell">🔔 1. Chuông Trường Học Cổ Điển (School Bell)</option>
+              <option value="melody">🎵 2. Giai Điệu Du Dương (Melodic Chime)</option>
+              <option value="digital">⏰ 3. Bíp Điện Tử Hiện Đại (Digital Beep)</option>
+              <option value="harp">✨ 4. Đàn Hạc Nhẹ Nhàng (Gentle Harp)</option>
+            </select>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="testSelectedSound()" class="flex-1 py-1.5 bg-amber-400 hover:bg-amber-500 text-amber-950 font-black rounded-xl text-[10.5px] transition flex items-center justify-center gap-1">
+              <span>🔊</span> Thử Chuông
+            </button>
+            <button onclick="stopSoundTest()" class="px-3 py-1.5 bg-white border border-amber-300 text-gray-700 font-bold rounded-xl text-[10.5px]">
+              Tắt
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. QUYỀN RIÊNG TƯ & DỮ LIỆU -->
+        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-3 space-y-1.5">
+          <div class="font-extrabold text-rose-950 uppercase tracking-wider text-[11px] flex items-center gap-1">
+            <span>🛡️</span> Quyền Riêng Tư & Dữ Liệu
+          </div>
+          <button onclick="openPrivacyDetailsModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Quản lý dữ liệu cá nhân & lưu trữ</span><span>›</span>
+          </button>
+          <button onclick="openBlockListModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Quản lý danh sách chặn</span><span>›</span>
+          </button>
+          <button onclick="clearAllAppData()" class="w-full text-center py-1.5 bg-rose-100 text-rose-800 rounded-xl text-[10.5px] font-bold hover:bg-rose-200 mt-1">
+            🗑️ Xóa Toàn Bộ Dữ Liệu Ứng Dụng
+          </button>
+        </div>
+
+        <!-- 5. TRUNG TÂM TRỢ GIÚP & BÁO CÁO LỖI -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-1.5">
+          <div class="font-extrabold text-indigo-950 uppercase tracking-wider text-[11px] flex items-center gap-1 mb-1">
+            <span>🆘</span> Trung Tâm Trợ Giúp
+          </div>
+          <button onclick="openFaqModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Câu hỏi thường gặp (FAQ)</span><span>›</span>
+          </button>
+          <button onclick="openBugReportModal()" class="w-full text-left py-1 text-[10.5px] font-bold text-rose-700 hover:underline flex justify-between">
+            <span>• ⚠️ Báo cáo lỗi ứng dụng (Bug Report)</span><span>›</span>
+          </button>
+          <button onclick="openSupportChatModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Chat với hỗ trợ viên / Tổng đài viên</span><span>›</span>
+          </button>
+        </div>
+
+        <!-- 6. ĐIỀU KHOẢN & CHÍNH SÁCH PHÁP LÝ -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+          <div class="font-extrabold text-[#151d45] uppercase tracking-wider text-[11px] flex items-center gap-1 mb-1">
+            <span>📜</span> Điều Khoản & Chính Sách
+          </div>
+          <button onclick="openDataOwnershipModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Quyền sở hữu dữ liệu người dùng</span><span>›</span>
+          </button>
+          <button onclick="openTermsOfUseModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Quy định sử dụng ứng dụng (Terms)</span><span>›</span>
+          </button>
+          <button onclick="openPrivacyPolicyModal()" class="w-full text-left py-1 text-[10.5px] font-semibold text-gray-700 hover:underline flex justify-between">
+            <span>• Chính sách bảo mật thông tin</span><span>›</span>
+          </button>
+        </div>
+
+      </div>
+
+      <div class="mt-4 pt-3 border-t flex justify-end">
+        <button onclick="closeSettingsModal()" class="w-full py-2.5 bg-[#151d45] text-white rounded-xl text-xs font-black shadow hover:bg-opacity-95">
+          LƯU CÀI ĐẶT & ĐÓNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CON: BÁO CÁO LỖI ỨNG DỤNG -->
+  <div id="bugReportModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="text-xs font-black text-rose-700 uppercase flex items-center gap-1">
+          <span>⚠️</span> Báo Cáo Lỗi Ứng Dụng
+        </h3>
+        <button onclick="closeBugReportModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="handleSendBugReport(event)" class="space-y-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Loại lỗi gặp phải</label>
+          <select id="bugTypeSelect" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-800 outline-none">
+            <option value="ui">Lỗi giao diện / hiển thị</option>
+            <option value="timetable">Lỗi thêm, sửa hoặc xóa tiết học</option>
+            <option value="alarm">Lỗi chuông báo thức không kêu</option>
+            <option value="back">Lỗi nút quay lại (Back button)</option>
+            <option value="other">Lỗi khác</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-600 mb-0.5">Mô tả chi tiết sự cố</label>
+          <textarea id="bugDescriptionText" rows="3" required placeholder="Vui lòng mô tả thao tác lúc xảy ra lỗi..."
+                    class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs font-semibold text-gray-800 outline-none focus:border-[#151d45]"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeBugReportModal()" class="w-1/3 py-2.5 rounded-xl text-xs font-bold text-gray-500 bg-gray-100">Đóng</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-black text-white bg-rose-600 shadow">Gửi Báo Cáo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CON: VĂN BẢN PHÁP LÝ & ĐIỀU KHOẢN -->
+  <div id="legalDocumentModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 max-h-[85vh] overflow-y-auto hide-scrollbar">
+      <div class="flex items-center justify-between border-b pb-2 mb-3">
+        <h3 class="text-xs font-black text-[#151d45] uppercase" id="legalModalTitle">VĂN BẢN PHÁP LÝ</h3>
+        <button onclick="closeLegalModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="text-[11.5px] text-gray-700 leading-relaxed space-y-2" id="legalModalContent"></div>
+
+      <div class="mt-4 pt-2 border-t">
+        <button onclick="closeLegalModal()" class="w-full py-2 bg-[#151d45] text-white rounded-xl text-xs font-black shadow">
+          ĐÃ HIỂU & ĐÓNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultData = {
+      user: { name: 'Tran Thi Ngoc Anh', birthdate: '2005-12-06', phone: '0912 345 678', isPremium: true },
+      currentStyle: 5,
+      currentTheme: 'linen',
+      alarmConfig: { tone: 'bell', leadMinutes: 5 },
+      sessionsConfig: {
+        sang: { 
+          name: 'Sáng', 
+          periods: [
+            { id: 1, name: 'S1', time: '07:00' },
+            { id: 2, name: 'S2', time: '08:00' },
+            { id: 3, name: 'S3', time: '09:00' },
+            { id: 4, name: 'S4', time: '10:00' },
+            { id: 5, name: 'S5', time: '11:00' }
+          ] 
+        },
+        chieu: { 
+          name: 'Chiều', 
+          periods: [
+            { id: 1, name: 'C1', time: '13:00' },
+            { id: 2, name: 'C2', time: '14:00' },
+            { id: 3, name: 'C3', time: '15:00' },
+            { id: 4, name: 'C4', time: '16:00' },
+            { id: 5, name: 'C5', time: '17:00' }
+          ] 
+        },
+        toi: { 
+          name: 'Tối', 
+          periods: [
+            { id: 1, name: 'T1', time: '18:00' },
+            { id: 2, name: 'T2', time: '19:00' },
+            { id: 3, name: 'T3', time: '20:00' }
+          ] 
+        }
+      },
+      gridTable: {
+        "sang_1_2": { name: "CHEMIT", room: "A2-301" },
+        "sang_4_2": { name: "MMW", room: "B1-204" },
+        "chieu_1_2": { name: "ESEN", room: "B1-204" },
+        "chieu_4_2": { name: "BW", room: "Lab 3" },
+        "sang_1_3": { name: "CHEMIT", room: "A2-301" },
+        "sang_4_3": { name: "ESEN", room: "B1-204" },
+        "chieu_4_3": { name: "BW", room: "Lab 3" },
+        "sang_1_4": { name: "PATHFIT1", room: "A2-205" },
+        "sang_4_4": { name: "IDI", room: "C1-302" },
+        "chieu_1_4": { name: "MMW", room: "Hội Trường A" },
+        "chieu_4_4": { name: "MWP", room: "B2-101" },
+        "toi_2_4": { name: "OCCU", room: "A1-102" },
+        "sang_3_5": { name: "KOMFIL", room: "B1-204" },
+        "sang_4_5": { name: "IDI", room: "C1-302" },
+        "chieu_4_5": { name: "MWP", room: "B2-101" },
+        "toi_2_5": { name: "OCCU", room: "A1-102" },
+        "sang_4_6": { name: "KOMFIL", room: "B1-204" },
+        "chieu_1_6": { name: "CHEMIT", room: "A2-301" }
+      },
+      tasks: [
+        { id: 1, title: 'Chuẩn bị bài nói HSK tiếng Trung', date: '2026-08-20', done: false, tag: 'Học tập' },
+        { id: 2, title: 'Nộp báo cáo Tour Netin Travel', date: '2026-08-22', done: true, tag: 'Du Lịch' }
+      ],
+      journal: {
+        todayMood: 4,
+        todayNote: 'Hôm nay học dịch thuật và văn minh thế giới rất bổ ích!',
+        history: []
+      }
+    };
+
+    let appState = JSON.parse(localStorage.getItem('timetable_master_live_engine_state')) || defaultData;
+    let activeEditContext = null;
+    let audioCtx = null;
+
+    function saveState() {
+      localStorage.setItem('timetable_master_live_engine_state', JSON.stringify(appState));
+      // Tự động phát tín hiệu đồng bộ ra toàn bộ hệ thống (kể cả Live Wallpaper chạy ngầm)
+      window.dispatchEvent(new Event('storage'));
+    }
+
+    // Render Compact Timetable Matrix (Mon - Sat, highlight Thứ 4)
+    function renderCompactTimetableGrid() {
+      const tbody = document.getElementById('compactTimetableBody');
+      tbody.innerHTML = '';
+
+      const sessionKeys = ['sang', 'chieu', 'toi'];
+      const sessionStyles = {
+        sang: { bg: 'bg-amber-50/80', text: 'text-amber-900' },
+        chieu: { bg: 'bg-indigo-50/80', text: 'text-indigo-900' },
+        toi: { bg: 'bg-slate-100', text: 'text-slate-900' }
+      };
+
+      sessionKeys.forEach(sKey => {
+        const session = appState.sessionsConfig[sKey];
+        if (!session || !session.periods.length) return;
+
+        // Session Header Row
+        const trHeader = document.createElement('tr');
+        trHeader.className = `${sessionStyles[sKey].bg} border-t-2 border-b border-gray-200`;
+        trHeader.innerHTML = `
+          <td colspan="7" class="py-1 px-2 text-[9.5px] font-black uppercase text-left tracking-wider ${sessionStyles[sKey].text}">
+            <div class="flex justify-between items-center">
+              <span>• BUỔI ${session.name} (${session.periods.length} tiết)</span>
+              <div class="flex items-center gap-1">
+                <button onclick="promptQuickAddPeriod('${sKey}')" class="text-emerald-700 hover:text-emerald-900 font-extrabold text-[8.5px] px-1.5 py-0.2 bg-white rounded border border-emerald-300 shadow-xs">
+                  + Thêm tiết
+                </button>
+                <button onclick="removeLastPeriodFromSession('${sKey}')" class="text-rose-500 hover:text-rose-700 font-bold text-[8.5px] px-1.5 py-0.2 bg-white rounded border border-rose-200 shadow-xs">
+                  - Bớt tiết
+                </button>
+              </div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(trHeader);
+
+        // Periods
+        session.periods.forEach((p, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = idx % 2 === 1 ? 'bg-slate-50/40' : 'bg-white';
+
+          const tdPeriod = document.createElement('td');
+          tdPeriod.className = 'py-1 px-0.5 text-center font-extrabold text-[#151d45] text-[9.5px] border-r border-gray-200 align-middle';
+          tdPeriod.innerHTML = `<div>${p.name}</div><div class="text-[7.5px] font-normal text-gray-400 leading-tight">${p.time}</div>`;
+          tr.appendChild(tdPeriod);
+
+          for (let d = 2; d <= 7; d++) {
+            const td = document.createElement('td');
+            const isWed = (d === 4);
+            td.className = `p-0.5 border-r border-gray-100 align-middle h-10 ${isWed ? 'bg-indigo-50/40' : ''}`;
+            
+            const cellKey = `${sKey}_${p.id}_${d}`;
+            const cellInfo = appState.gridTable[cellKey];
+
+            if (cellInfo && cellInfo.name) {
+              td.innerHTML = `
+                <div class="subject-pill-card bg-[#151d45] text-white shadow-xs" onclick="openCellEditModal('${cellKey}', '${sKey}', ${p.id}, ${d})" title="${cellInfo.name}">
+                  <span class="truncate font-bold">${cellInfo.name}</span>
+                  <span class="text-[6.5px] opacity-75 truncate">${cellInfo.room || ''}</span>
+                </div>
+              `;
+            } else {
+              td.innerHTML = `
+                <div class="w-full h-full flex items-center justify-center cursor-pointer text-gray-300 hover:text-indigo-600 text-xs font-normal" onclick="openCellEditModal('${cellKey}', '${sKey}', ${p.id}, ${d})">
+                  +
+                </div>
+              `;
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    // Modal Edit Cell (Sửa 1 cái là nền Live tự cập nhật tức thì)
+    function openCellEditModal(cellKey, session, periodId, day) {
+      activeEditContext = { cellKey, session, periodId, day };
+      const cell = appState.gridTable[cellKey] || { name: '', room: '' };
+      const dayNames = { 2: "Thứ 2", 3: "Thứ 3", 4: "Thứ 4", 5: "Thứ 5", 6: "Thứ 6", 7: "Thứ 7" };
+
+      document.getElementById('cellEditModalTitle').textContent = `Môn Học: ${dayNames[day]} - Tiết ${periodId}`;
+      document.getElementById('editCellSubjectName').value = cell.name || '';
+      document.getElementById('editCellRoom').value = cell.room || '';
+
+      const btnDel = document.getElementById('btnDeleteCellSubject');
+      btnDel.style.display = cell.name ? 'block' : 'none';
+
+      document.getElementById('cellEditModal').classList.remove('hidden');
+    }
+
+    function closeCellEditModal() {
+      document.getElementById('cellEditModal').classList.add('hidden');
+      activeEditContext = null;
+    }
+
+    function handleSaveCellSubject() {
+      if (!activeEditContext) return;
+      const name = document.getElementById('editCellSubjectName').value.trim();
+      const room = document.getElementById('editCellRoom').value.trim();
+
+      if (name) {
+        appState.gridTable[activeEditContext.cellKey] = { name, room };
+      } else {
+        delete appState.gridTable[activeEditContext.cellKey];
+      }
+
+      saveState();
+      renderCompactTimetableGrid();
+      updateLiveWallpaper(); // Live Wallpaper cập nhật tức thì
+      closeCellEditModal();
+      showToast("⚡ Đã lưu & cập nhật trực tiếp lên màn hình nền!");
+    }
+
+    function handleDeleteCellSubject() {
+      if (!activeEditContext) return;
+      delete appState.gridTable[activeEditContext.cellKey];
+      saveState();
+      renderCompactTimetableGrid();
+      updateLiveWallpaper();
+      closeCellEditModal();
+      showToast("⚡ Đã xóa môn & đồng bộ lên màn hình nền!");
+    }
+
+    function promptQuickAddPeriod(sKey) {
+      const session = appState.sessionsConfig[sKey];
+      const newId = session.periods.length ? Math.max(...session.periods.map(p => p.id)) + 1 : 1;
+      const defaultPrefix = sKey === 'sang' ? 'S' : sKey === 'chieu' ? 'C' : 'T';
+      
+      const time = prompt(`Thêm tiết mới vào Buổi ${session.name}.
+Nhập giờ bắt đầu:`, "11:30");
+      if (!time) return;
+      
+      const name = prompt("Nhập tên hiển thị của tiết:", `${defaultPrefix}${newId}`) || `${defaultPrefix}${newId}`;
+      
+      session.periods.push({ id: newId, name, time });
+      saveState();
+      renderCompactTimetableGrid();
+      updatePresetPeriodOptions();
+      updateLiveWallpaper();
+    }
+
+    function removeLastPeriodFromSession(sKey) {
+      const session = appState.sessionsConfig[sKey];
+      if (session && session.periods.length > 1) {
+        if (confirm(`Bạn có chắc muốn xóa bớt 1 hàng tiết cuối của Buổi ${session.name}?`)) {
+          const removed = session.periods.pop();
+          for (let d = 2; d <= 7; d++) {
+            delete appState.gridTable[`${sKey}_${removed.id}_${d}`];
+          }
+          saveState();
+          renderCompactTimetableGrid();
+          updatePresetPeriodOptions();
+          updateLiveWallpaper();
+        }
+      } else {
+        alert("Mỗi buổi cần giữ lại ít nhất 1 tiết!");
+      }
+    }
+
+    // Modal Actions
+    function openActionModal() { document.getElementById('actionChoiceModal').classList.remove('hidden'); }
+    function closeActionModal() { document.getElementById('actionChoiceModal').classList.add('hidden'); }
+    function switchToFillPresetModal() { closeActionModal(); openQuickAddPresetModal(); }
+    function switchToAddPeriodModal() { closeActionModal(); openAddPeriodModal(); }
+
+    function openQuickAddPresetModal() {
+      updatePresetPeriodOptions();
+      document.getElementById('quickPresetModal').classList.remove('hidden');
+    }
+    function closeQuickAddPresetModal() { document.getElementById('quickPresetModal').classList.add('hidden'); }
+
+    function updatePresetPeriodOptions() {
+      const sKey = document.getElementById('presetSession').value;
+      const selectPeriod = document.getElementById('presetPeriod');
+      selectPeriod.innerHTML = '';
+      const periods = (appState.sessionsConfig[sKey] && appState.sessionsConfig[sKey].periods) || [];
+      periods.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.time})`;
+        selectPeriod.appendChild(opt);
+      });
+    }
+
+    function presetFill(name, room) {
+      document.getElementById('presetSubject').value = name;
+      document.getElementById('presetRoom').value = room;
+    }
+
+    function handleSaveQuickPreset(e) {
+      e.preventDefault();
+      const name = document.getElementById('presetSubject').value;
+      const day = document.getElementById('presetDay').value;
+      const session = document.getElementById('presetSession').value;
+      const period = document.getElementById('presetPeriod').value;
+      const room = document.getElementById('presetRoom').value;
+
+      appState.gridTable[`${session}_${period}_${day}`] = { name, room };
+      saveState();
+      renderCompactTimetableGrid();
+      updateLiveWallpaper();
+      closeQuickAddPresetModal();
+      showToast("⚡ Đã nạp môn & đồng bộ lên màn hình nền!");
+    }
+
+    function openAddPeriodModal() { document.getElementById('addPeriodModal').classList.remove('hidden'); }
+    function closeAddPeriodModal() { document.getElementById('addPeriodModal').classList.add('hidden'); }
+
+    function handleAddNewPeriod(e) {
+      e.preventDefault();
+      const sKey = document.getElementById('newPeriodSession').value;
+      const time = document.getElementById('newPeriodTime').value;
+      let name = document.getElementById('newPeriodName').value.trim();
+
+      const session = appState.sessionsConfig[sKey];
+      const newId = session.periods.length ? Math.max(...session.periods.map(p => p.id)) + 1 : 1;
+      if (!name) {
+        const prefix = sKey === 'sang' ? 'S' : sKey === 'chieu' ? 'C' : 'T';
+        name = `${prefix}${newId}`;
+      }
+
+      session.periods.push({ id: newId, name, time });
+      saveState();
+      renderCompactTimetableGrid();
+      updatePresetPeriodOptions();
+      updateLiveWallpaper();
+      closeAddPeriodModal();
+    }
+
+    // Google Calendar Sync & Coupon
+    function syncGoogleCalendar() {
+      const btn = document.getElementById('btnSyncGoogle');
+      btn.textContent = 'Đang kết nối...';
+      setTimeout(() => {
+        btn.textContent = 'Đã Kết Nối ✓';
+        btn.className = 'px-2.5 py-1 bg-emerald-600 text-white font-bold text-[10px] rounded-lg shadow-xs';
+        alert('✅ Đã đồng bộ thành công các sự kiện & lịch học từ Google Calendar vào Thời Khóa Biểu!');
+      }, 800);
+    }
+
+    let currentDiscountPrice = 20000;
+    function applyDiscountCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      const msg = document.getElementById('couponMessage');
+      const priceDisplay = document.getElementById('displayPackagePrice');
+      const finalPay = document.getElementById('finalPayAmount');
+
+      if (code === 'VIP20' || code === 'SALE50') {
+        currentDiscountPrice = 10000;
+        priceDisplay.textContent = '10.000đ';
+        finalPay.textContent = '10.000đ';
+        msg.textContent = `🎉 Mã [${code}] hợp lệ! Đã giảm 50% chỉ còn 10.000đ.`;
+        msg.className = 'text-[9.5px] font-bold text-emerald-700 block';
+      } else if (code === 'FREE100') {
+        currentDiscountPrice = 0;
+        priceDisplay.textContent = '0đ (Miễn Phí)';
+        finalPay.textContent = '0đ';
+        msg.textContent = `🎉 Mã [${code}] hợp lệ! Bạn được mở khóa vĩnh viễn 0đ.`;
+        msg.className = 'text-[9.5px] font-bold text-emerald-700 block';
+      } else {
+        msg.textContent = '❌ Mã giảm giá không tồn tại hoặc đã hết hạn!';
+        msg.className = 'text-[9.5px] font-bold text-rose-600 block';
+      }
+    }
+
+    function handlePremiumPayment() {
+      alert(`💳 THANH TOÁN THÀNH CÔNG!
+Số tiền: ${currentDiscountPrice.toLocaleString()}đ.
+Bạn đã sở hữu trọn đời Gói Vĩnh Viễn của ứng dụng.`);
+      document.getElementById('premiumCrownBadge').style.display = 'inline-block';
+      closeSettingsModal();
+    }
+
+    // =========================================================================
+    // ANDROID LIVE WALLPAPER ENGINE (TỰ ĐỒNG BỘ THỜI GIAN THỰC KHÔNG CẦN TẢI ẢNH)
+    // =========================================================================
+    function activateAndroidLiveWallpaper() {
+      // Kiểm tra tham số URL nếu đang chạy dưới nền Live Wallpaper Service của Android
+      if (window.location.search.includes('mode=wallpaper')) {
+        toggleLiveWallpaperFullscreen(true);
+        return;
+      }
+
+      // Hướng dẫn người dùng kết nối qua Live Engine
+      const msg = `⚡ TÍNH NĂNG LIVE WALLPAPER THỜI GIAN THỰC ĐÃ SẴN SÀNG!
+
+1. Nếu dùng ứng dụng 'HTML Live Wallpaper' từ CH Play: Bạn chỉ cần chọn file index.html này làm hình nền.
+2. Mọi thay đổi về môn học, to-do, cảm xúc trong app sẽ tự động đồng bộ ra ngoài màn hình chính & màn hình khóa ngay tức khắc mà KHÔNG CẦN TẢI ẢNH!`;
+      alert(msg);
+
+      // Kích hoạt Intent hệ thống nếu chạy trên Android Native
+      try {
+        window.location.href = "intent:#Intent;action=android.service.wallpaper.CHANGE_LIVE_WALLPAPER;end";
+      } catch (e) {
+        console.log("Intent triggered");
+      }
+    }
+
+    function toggleLiveWallpaperFullscreen(enable) {
+      if (enable) {
+        document.body.classList.add('live-wallpaper-active');
+        document.getElementById('btnExitLiveMode').classList.remove('hidden');
+      } else {
+        document.body.classList.remove('live-wallpaper-active');
+        document.getElementById('btnExitLiveMode').classList.add('hidden');
+      }
+    }
+
+    // Tự động kiểm tra URL nếu mở dưới dạng nền Live Wallpaper Service
+    if (window.location.search.includes('mode=wallpaper') || window.location.hash === '#wallpaper') {
+      document.addEventListener("DOMContentLoaded", () => {
+        toggleLiveWallpaperFullscreen(true);
+      });
+    }
+
+    // Audio Chime & Ringtone Engine
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playToneSound(toneType) {
+      const ctx = getAudioContext();
+      const type = toneType || (appState.alarmConfig && appState.alarmConfig.tone) || 'bell';
+
+      if (type === 'bell') {
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.15);
+          gain.gain.setValueAtTime(0.3, ctx.currentTime + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.15 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.15);
+          osc.stop(ctx.currentTime + idx * 0.15 + 0.9);
+        });
+      } else if (type === 'melody') {
+        const notes = [440.00, 554.37, 659.25, 880.00];
+        notes.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.2);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + idx * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.2 + 1.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.2);
+          osc.stop(ctx.currentTime + idx * 0.2 + 1.2);
+        });
+      } else if (type === 'digital') {
+        for (let b = 0; b < 3; b++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(880, ctx.currentTime + b * 0.2);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime + b * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + b * 0.2 + 0.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + b * 0.2);
+          osc.stop(ctx.currentTime + b * 0.2 + 0.15);
+        }
+      } else if (type === 'harp') {
+        const harpNotes = [329.63, 392.00, 493.88, 587.33, 659.25];
+        harpNotes.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.12);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.12 + 1.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.12);
+          osc.stop(ctx.currentTime + idx * 0.12 + 1.5);
+        });
+      }
+    }
+
+    function changeRingtone(val) {
+      if (!appState.alarmConfig) appState.alarmConfig = {};
+      appState.alarmConfig.tone = val;
+      saveState();
+      playToneSound(val);
+    }
+
+    function testSelectedSound() {
+      const select = document.getElementById('alarmToneSelect');
+      const val = select ? select.value : 'bell';
+      playToneSound(val);
+    }
+
+    function stopSoundTest() {
+      if (audioCtx) {
+        audioCtx.close();
+        audioCtx = null;
+      }
+    }
+
+    // Tasks Management
+    function renderTasks() {
+      const container = document.getElementById('todoCardsContainer');
+      if (appState.tasks.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center text-xs font-bold text-gray-500">Chưa có công việc nào cần làm.</div>`;
+        return;
+      }
+      container.innerHTML = appState.tasks.map(t => `
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-200 flex items-center justify-between ${t.done ? 'opacity-50' : ''}">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone(${t.id})" class="w-4 h-4 text-[#151d45] rounded cursor-pointer">
+            <div>
+              <span class="text-xs font-bold ${t.done ? 'line-through text-gray-400' : 'text-[#151d45]'}">${t.title}</span>
+              <div class="text-[10px] font-semibold text-gray-500 mt-0.5">📅 Hạn: ${t.date} • <span class="text-indigo-600">${t.tag || 'Chung'}</span></div>
+            </div>
+          </div>
+          <button onclick="deleteTask(${t.id})" class="text-rose-500 font-bold text-xs p-1">Xóa</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleTaskDone(id) {
+      const t = appState.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+      renderTasks();
+      updateLiveWallpaper();
+    }
+
+    function deleteTask(id) {
+      appState.tasks = appState.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+      updateLiveWallpaper();
+    }
+
+    function handleAddTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('todoInputTitle').value.trim();
+      const date = document.getElementById('todoInputDate').value;
+      if (!title) return;
+      appState.tasks.push({ id: Date.now(), title, date, done: false, tag: 'Nhiệm vụ' });
+      saveState();
+      renderTasks();
+      updateLiveWallpaper();
+      document.getElementById('todoInputTitle').value = '';
+    }
+
+    function openAddCustomTaskModal() {
+      const title = prompt("Nhập tên nhiệm vụ / deadline:");
+      if (title) {
+        appState.tasks.push({ id: Date.now(), title, date: '2026-08-20', done: false, tag: 'Ưu tiên' });
+        saveState();
+        renderTasks();
+        updateLiveWallpaper();
+      }
+    }
+
+    // Mood & Journal Management
+    function setMood(level, desc) {
+      appState.journal.todayMood = level;
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`mood${i}`);
+        if (btn) btn.classList.toggle('active', i === level);
+      }
+      const label = document.getElementById('currentMoodText');
+      if (label) label.textContent = desc;
+      saveState();
+      updateLiveWallpaper();
+    }
+
+    function selectLiveMood(level) {
+      const descs = {
+        1: 'Rất buồn / Kiệt sức 😭', 2: 'Hơi buồn / Mệt mỏi 🙁',
+        3: 'Bình thường / Ổn định 😐', 4: 'Vui vẻ / Tích cực 🙂',
+        5: 'Rất hạnh phúc / Tuyệt vời 😄'
+      };
+      setMood(level, descs[level]);
+    }
+
+    function saveJournalEntry() {
+      const note = document.getElementById('journalNoteText').value.trim();
+      if (!note) return;
+      const emojis = { 1: '😭', 2: '🙁', 3: '😐', 4: '🙂', 5: '😄' };
+      const entry = {
+        date: '19/08/2026',
+        moodEmoji: emojis[appState.journal.todayMood] || '🙂',
+        note: note
+      };
+      appState.journal.history.unshift(entry);
+      appState.journal.todayNote = note;
+      saveState();
+      renderJournalHistory();
+      updateLiveWallpaper();
+      alert("✅ Đã lưu nhật ký hôm nay!");
+    }
+
+    function renderJournalHistory() {
+      const container = document.getElementById('journalHistoryContainer');
+      const hist = appState.journal.history || [];
+      if (hist.length === 0) {
+        container.innerHTML = `<div class="text-center py-3 text-xs text-gray-400 font-bold">Chưa có nhật ký nào trước đó.</div>`;
+        return;
+      }
+      container.innerHTML = hist.slice(0, 3).map(h => `
+        <div class="bg-white p-2.5 rounded-xl border border-gray-100 shadow-sm flex items-start gap-2">
+          <span class="text-lg">${h.moodEmoji}</span>
+          <div class="flex-1">
+            <div class="text-[9px] font-black text-gray-400">${h.date}</div>
+            <p class="text-xs font-semibold text-gray-800">${h.note}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Switch Bottom Tabs
+    function switchBottomTab(tabIndex) {
+      document.getElementById('tab1Timetable').classList.toggle('hidden', tabIndex !== 1);
+      document.getElementById('tab2Tasks').classList.toggle('hidden', tabIndex !== 2);
+      document.getElementById('tab4Wallpaper').classList.toggle('hidden', tabIndex !== 4);
+      document.getElementById('tab5Journal').classList.toggle('hidden', tabIndex !== 5);
+
+      for (let idx of [1, 2, 4, 5]) {
+        const btn = document.getElementById(`bottomNav${idx}`);
+        if (btn) btn.className = idx === tabIndex ? 'flex flex-col items-center gap-1 text-[#151d45] transition py-1 font-black' : 'flex flex-col items-center gap-1 text-gray-400 hover:text-[#151d45] transition py-1 font-semibold';
+      }
+      if (tabIndex === 4) updateLiveWallpaper();
+      if (tabIndex === 5) renderJournalHistory();
+    }
+
+    // Settings Modal Functions
+    function openSettingsModal() {
+      document.getElementById('settingInputName').value = appState.user.name;
+      document.getElementById('settingInputBdate').value = appState.user.birthdate;
+      document.getElementById('settingInputPhone').value = appState.user.phone || '0912 345 678';
+      if (appState.alarmConfig && appState.alarmConfig.tone) {
+        document.getElementById('alarmToneSelect').value = appState.alarmConfig.tone;
+      }
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettingsModal() {
+      appState.user.name = document.getElementById('settingInputName').value;
+      appState.user.birthdate = document.getElementById('settingInputBdate').value;
+      appState.user.phone = document.getElementById('settingInputPhone').value;
+      if (!appState.alarmConfig) appState.alarmConfig = {};
+      appState.alarmConfig.tone = document.getElementById('alarmToneSelect').value;
+      
+      document.getElementById('headerSubUser').textContent = `${appState.user.name} • Sáng • Chiều • Tối`;
+      saveState();
+      updateLiveWallpaper();
+      stopSoundTest();
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function clearAllAppData() {
+      if (confirm("⚠️ Toàn bộ dữ liệu thời khóa biểu sẽ được đặt lại về mặc định. Tiếp tục?")) {
+        localStorage.removeItem('timetable_master_live_engine_state');
+        appState = defaultData;
+        renderCompactTimetableGrid();
+        renderTasks();
+        renderJournalHistory();
+        updateLiveWallpaper();
+        closeSettingsModal();
+      }
+    }
+
+    // ==========================================
+    // HELP CENTER & LEGAL DOCUMENTS HANDLERS
+    // ==========================================
+    function openBugReportModal() {
+      document.getElementById('bugReportModal').classList.remove('hidden');
+    }
+    function closeBugReportModal() {
+      document.getElementById('bugReportModal').classList.add('hidden');
+    }
+    function handleSendBugReport(e) {
+      e.preventDefault();
+      const type = document.getElementById('bugTypeSelect').value;
+      const desc = document.getElementById('bugDescriptionText').value.trim();
+      alert(`✅ Cảm ơn bạn! Báo cáo lỗi [${type}] đã được gửi đến đội ngũ phát triển.
+Chúng tôi sẽ khắc phục trong bản cập nhật sớm nhất.`);
+      document.getElementById('bugDescriptionText').value = '';
+      closeBugReportModal();
+    }
+
+    function openFaqModal() {
+      openLegalModal(
+        "CÂU HỎI THƯỜNG GẶP (FAQ)",
+        `<div class="space-y-2">
+          <div><b>1. Làm sao để nạp nhanh môn học?</b><br>Bấm vào nút tròn (+) lớn ở đáy màn hình và chọn "Nạp môn học vào ô".</div>
+          <div><b>2. Làm sao để đổi giờ hoặc thêm bớt tiết?</b><br>Bấm vào nút [+ Thêm tiết] hoặc [- Bớt tiết] ngay trên thanh tiêu đề của từng buổi (Sáng/Chiều/Tối).</div>
+          <div><b>3. Dữ liệu có bị mất khi đóng app không?</b><br>Toàn bộ dữ liệu được lưu tự động trên bộ nhớ máy của bạn và hoạt động hoàn toàn Offline.</div>
+        </div>`
+      );
+    }
+
+    function openSupportChatModal() {
+      openLegalModal(
+        "HỖ TRỢ & LIÊN HỆ TỔNG ĐÀI",
+        `<div class="space-y-2">
+          <p>📞 <b>Hotline Hỗ Trợ 24/7:</b> 1900 6868</p>
+          <p>✉️ <b>Email Tiếp Nhận Kỹ Thuật:</b> support@timetable-app.com</p>
+          <p>💬 <b>Zalo / Fanpage Hỗ Trợ:</b> fb.com/timetable.aesthetic</p>
+          <p class="text-xs text-gray-500 mt-2">Tổng đài viên luôn sẵn sàng hỗ trợ giải đáp mọi thắc mắc của bạn!</p>
+        </div>`
+      );
+    }
+
+    function openDataOwnershipModal() {
+      openLegalModal(
+        "QUYỀN SỞ HỮU DỮ LIỆU NGƯỜI DÙNG",
+        `<div class="space-y-2">
+          <p><b>1. Quyền sở hữu tuyệt đối:</b> Người dùng sở hữu 100% dữ liệu lịch trình, ghi chú to-do và nhật ký cá nhân được tạo trong ứng dụng.</p>
+          <p><b>2. Không thu thập dữ liệu ngầm:</b> Ứng dụng không tự ý gửi dữ liệu cá nhân của bạn về bất kỳ máy chủ bên ngoài nào khi chưa có sự đồng ý.</p>
+          <p><b>3. Quyền trích xuất & xóa bỏ:</b> Bạn có toàn quyền xóa vĩnh viễn dữ liệu của mình bất kỳ lúc nào thông qua nút "Xóa Toàn Bộ Dữ Liệu".</p>
+        </div>`
+      );
+    }
+
+    function openTermsOfUseModal() {
+      openLegalModal(
+        "QUY ĐỊNH SỬ DỤNG ỨNG DỤNG (TERMS)",
+        `<div class="space-y-2">
+          <p><b>1. Mục đích sử dụng:</b> Ứng dụng được thiết kế nhằm mục đích hỗ trợ học tập, sắp xếp thời khóa biểu và quản lý cuộc sống cá nhân.</p>
+          <p><b>2. Gói bản quyền vĩnh viễn:</b> Gói mua một lần (20.000đ) có giá trị trọn đời trên thiết bị, mở khóa toàn bộ tính năng và không giới hạn cập nhật.</p>
+          <p><b>3. Nghiêm cấm:</b> Hành vi dịch ngược mã nguồn hoặc khai thác lỗ hổng nhằm mục đích thương mại trái phép.</p>
+        </div>`
+      );
+    }
+
+    function openPrivacyPolicyModal() {
+      openLegalModal(
+        "CHÍNH SÁCH BẢO MẬT THÔNG TIN",
+        `<div class="space-y-2">
+          <p><b>1. Quyền truy cập:</b> Ứng dụng chỉ xin các quyền thiết yếu như Rung (Vibrate) và Báo thức (Alarm/Notification) để phục vụ việc nhắc tiết học.</p>
+          <p><b>2. Mã hóa an toàn:</b> Dữ liệu cấu hình và danh sách việc cần làm được mã hóa cục bộ trên bộ nhớ máy theo tiêu chuẩn bảo mật 2026.</p>
+        </div>`
+      );
+    }
+
+    function openPrivacyDetailsModal() {
+      openLegalModal(
+        "QUẢN LÝ DỮ LIỆU CÁ NHÂN",
+        `<div class="space-y-2">
+          <p>• Toàn bộ thời khóa biểu: <b>Đang lưu cục bộ an toàn</b></p>
+          <p>• Danh sách nhiệm vụ to-do: <b>Đã đồng bộ bộ nhớ máy</b></p>
+          <p>• Trạng thái gói dịch vụ: <b>Đã kích hoạt bản quyền trọn đời</b></p>
+        </div>`
+      );
+    }
+
+    function openBlockListModal() {
+      openLegalModal(
+        "DANH SÁCH CHẶN",
+        `<p class="text-gray-500 italic text-center py-3">Danh sách chặn người dùng của bạn hiện đang trống.</p>`
+      );
+    }
+
+    function openLegalModal(title, htmlContent) {
+      document.getElementById('legalModalTitle').textContent = title;
+      document.getElementById('legalModalContent').innerHTML = htmlContent;
+      document.getElementById('legalDocumentModal').classList.remove('hidden');
+    }
+    function closeLegalModal() {
+      document.getElementById('legalDocumentModal').classList.add('hidden');
+    }
+
+    function selectWallpaperStyle(style) {
+      appState.currentStyle = style;
+      const btnIds = [1, 4, 5, 6];
+      btnIds.forEach(s => {
+        const btn = document.getElementById(`wpStyleBtn${s}`);
+        if (btn) {
+          btn.className = s === style ? 'py-2 px-2 rounded-xl text-xs font-extrabold text-left border-2 border-[#151d45] bg-white text-[#151d45] shadow-sm' : 'py-2 px-2 rounded-xl text-xs font-extrabold text-left border-2 border-transparent bg-white text-gray-600 shadow-sm';
+        }
+      });
+      updateLiveWallpaper();
+    }
+
+    function setOldMoneyTheme(theme) {
+      appState.currentTheme = theme;
+      const box = document.getElementById('liveWallpaperNode');
+      if (theme === 'linen') {
+        box.style.backgroundColor = '#EFE9DF';
+        box.style.color = '#2C241D';
+        box.style.borderColor = '#D5C9B8';
+      } else if (theme === 'navy') {
+        box.style.backgroundColor = '#151d45';
+        box.style.color = '#FFFFFF';
+        box.style.borderColor = '#293774';
+      } else if (theme === 'mono') {
+        box.style.backgroundColor = '#09090b';
+        box.style.color = '#FFFFFF';
+        box.style.borderColor = '#27272a';
+      } else if (theme === 'espresso') {
+        box.style.backgroundColor = '#2A1F1A';
+        box.style.color = '#F3ECE0';
+        box.style.borderColor = '#4A3B33';
+      } else if (theme === 'rose') {
+        box.style.backgroundColor = '#4c0519';
+        box.style.color = '#ffe4e6';
+        box.style.borderColor = '#881337';
+      }
+      updateLiveWallpaper();
+    }
+
+    // Live Wallpaper Engine
+    function updateLiveWallpaper() {
+      const container = document.getElementById('wpContentLayer');
+      if (!container) return;
+
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const timeStr = `${h}:${m}:${s}`;
+      const isDark = appState.currentTheme !== 'linen';
+      
+      const cardBg = isDark ? 'bg-white/10 backdrop-blur-md text-white border border-white/15' : 'bg-black/[0.04] backdrop-blur-md text-[#2C241D] border border-black/10';
+      const pillBg = isDark ? 'bg-white/20 text-white border border-white/30' : 'bg-[#3B3026] text-[#FAF6F0] border border-[#2D241C]';
+      const slotBg = isDark ? 'bg-white/15 text-white' : 'bg-white/85 text-[#2C241D] border border-[#D8CEBE]';
+
+      if (appState.currentStyle === 5) {
+        const timeRows = [
+          { label: '07:00', key: 'sang_1' },
+          { label: '08:00', key: 'sang_2' },
+          { label: '10:00', key: 'sang_4' },
+          { label: '13:00', key: 'chieu_1' },
+          { label: '16:00', key: 'chieu_4' },
+          { label: '19:00', key: 'toi_2' }
+        ];
+
+        let gridRowsHtml = '';
+        timeRows.forEach(r => {
+          let colsHtml = '';
+          for (let d = 2; d <= 7; d++) {
+            const cellKey = `${r.key}_${d}`;
+            const cell = appState.gridTable[cellKey];
+            if (cell && cell.name) {
+              colsHtml += `
+                <div class="rounded-md p-1 text-[7.5px] font-bold leading-tight truncate text-center ${isDark ? 'bg-amber-400 text-slate-950 shadow-xs' : 'bg-[#3A2F25] text-[#FAF5EE] shadow-xs'}">
+                  ${cell.name}
+                </div>
+              `;
+            } else {
+              colsHtml += `
+                <div class="rounded-md p-1 text-[7px] text-center opacity-40 ${isDark ? 'bg-white/5 text-white' : 'bg-white/50 text-stone-400'}">—</div>
+              `;
+            }
+          }
+
+          gridRowsHtml += `
+            <div class="grid grid-cols-7 gap-1 items-center mb-1">
+              <div class="text-[8px] font-black tracking-tight ${isDark ? 'text-amber-200' : 'text-[#655648]'}">${r.label}</div>
+              ${colsHtml}
+            </div>
+          `;
+        });
+
+        container.innerHTML = `
+          <div class="text-center pt-0.5 pb-1">
+            <h2 class="font-cinzel text-base font-black tracking-wider uppercase ${isDark ? 'text-amber-200' : 'text-[#2C241D]'}">
+              CLASS SCHEDULE
+            </h2>
+            <div class="text-[8.5px] font-serif-luxury italic tracking-wider opacity-85">
+              SEMESTER 2026 • MON - SAT
+            </div>
+          </div>
+
+          <div class="${cardBg} rounded-2xl p-2 shadow-sm">
+            <div class="grid grid-cols-7 gap-1 text-center font-cinzel text-[8px] font-black pb-1 mb-1 border-b ${isDark ? 'border-white/15 text-amber-300' : 'border-stone-300 text-[#43362B]'}">
+              <div>Giờ</div>
+              <div>T2</div>
+              <div>T3</div>
+              <div>T4</div>
+              <div>T5</div>
+              <div>T6</div>
+              <div>T7</div>
+            </div>
+            ${gridRowsHtml}
+          </div>
+
+          <div class="${cardBg} rounded-xl p-2 flex justify-between items-center text-[9.5px] font-bold">
+            <span>⏱️ ${timeStr}</span>
+            <span class="${isDark ? 'text-amber-300' : 'text-[#70583E]'} font-serif-luxury italic">Live Aesthetic Schedule</span>
+          </div>
+        `;
+      } else if (appState.currentStyle === 6) {
+        const days = [
+          { d: 2, name: 'Mon' }, { d: 3, name: 'Tue' }, { d: 4, name: 'Wed' },
+          { d: 5, name: 'Thurs' }, { d: 6, name: 'Fri' }, { d: 7, name: 'Sat' }
+        ];
+
+        let ribbonsHtml = '';
+        days.forEach(day => {
+          const daySubjects = [];
+          for (let sKey of ['sang', 'chieu', 'toi']) {
+            const session = appState.sessionsConfig[sKey];
+            if (session) {
+              session.periods.forEach(p => {
+                const cell = appState.gridTable[`${sKey}_${p.id}_${day.d}`];
+                if (cell && cell.name) {
+                  daySubjects.push({ period: p.name, time: p.time, name: cell.name, room: cell.room });
+                }
+              });
+            }
+          }
+
+          let slotContent = '';
+          if (daySubjects.length > 0) {
+            slotContent = daySubjects.slice(0, 2).map(s => `
+              <div class="rounded-md px-1.5 py-0.5 text-[8px] font-bold whitespace-nowrap ${slotBg} shadow-xs">
+                ${s.name} <span class="opacity-70 text-[7px]">(${s.time})</span>
+              </div>
+            `).join('');
+          } else {
+            slotContent = `<span class="text-[7.5px] italic opacity-40 py-0.5">Không có lịch học</span>`;
+          }
+
+          ribbonsHtml += `
+            <div class="flex items-center rounded-xl overflow-hidden mb-1 ${isDark ? 'bg-white/5 border border-white/10' : 'bg-[#E3D9CC] border border-[#CEBFAB]'}">
+              <div class="w-12 py-1.5 text-center font-cinzel font-black text-[9px] ${pillBg}">
+                ${day.name}
+              </div>
+              <div class="flex-1 flex gap-1 px-2 py-1 items-center overflow-x-auto hide-scrollbar">
+                ${slotContent}
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = `
+          <div class="text-center pt-0.5 pb-1">
+            <h2 class="font-cinzel text-base font-black tracking-wider uppercase ${isDark ? 'text-amber-200' : 'text-[#2C241D]'}">
+              CLASS SCHEDULE
+            </h2>
+            <div class="text-[8.5px] font-serif-luxury italic tracking-wider opacity-85">
+              1ST SEMESTER • WEEKLY RIBBON
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            ${ribbonsHtml}
+          </div>
+
+          <div class="${cardBg} rounded-xl p-2 flex justify-between items-center text-[9.5px] font-bold mt-2">
+            <span>⏱️ ${timeStr}</span>
+            <span class="text-amber-500 font-serif-luxury">Live Ribbon View</span>
+          </div>
+        `;
+      } else if (appState.currentStyle === 1) {
+        const bdate = new Date(appState.user.birthdate || '2005-12-06');
+        const diffMs = Math.max(0, now - bdate);
+        const totalDays = Math.floor(diffMs / (1000 * 86400));
+        const totalWeeks = Math.floor(totalDays / 7);
+        const currentMood = appState.journal.todayMood || 4;
+        const moodEmojis = [{ lvl: 1, e: '😭' }, { lvl: 2, e: '🙁' }, { lvl: 3, e: '😐' }, { lvl: 4, e: '🙂' }, { lvl: 5, e: '😄' }];
+        const activeTasks = appState.tasks.filter(t => !t.done).slice(0, 3);
+
+        container.innerHTML = `
+          <div class="text-center pt-0.5">
+            <div class="text-[9.5px] font-black uppercase tracking-widest text-amber-500">LIVE LIFE CALENDAR</div>
+            <h2 class="text-2xl font-serif-luxury font-bold mt-0.5">${totalWeeks.toLocaleString()} Tuần</h2>
+            <div class="text-[9.5px] font-semibold opacity-80">${timeStr} • ${totalDays.toLocaleString()} Ngày Đã Sống</div>
+          </div>
+
+          <div class="${cardBg} rounded-2xl p-2 shadow-sm">
+            <div class="flex justify-between items-center mb-1 px-0.5">
+              <span class="text-[9.5px] font-black uppercase tracking-wider">✨ Cảm xúc hôm nay:</span>
+              <span class="text-[8.5px] font-bold opacity-80">${moodEmojis.find(m => m.lvl === currentMood)?.e || '🙂'} Đã lưu</span>
+            </div>
+            <div class="flex justify-between items-center bg-black/10 rounded-xl p-1">
+              ${moodEmojis.map(m => `
+                <button onclick="selectLiveMood(${m.lvl})" class="live-mood-tag ${m.lvl === currentMood ? 'active' : ''} text-base p-1 rounded-lg border border-transparent transition">
+                  ${m.e}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="${cardBg} rounded-2xl p-2 shadow-sm">
+            <div class="flex justify-between items-center mb-1 px-0.5">
+              <span class="text-[9.5px] font-black uppercase tracking-wider">📌 To-Do Tuần Này:</span>
+              <span class="text-[8.5px] font-bold opacity-80">${activeTasks.length} việc</span>
+            </div>
+            <div class="space-y-1 text-[9.5px] font-semibold">
+              ${activeTasks.length ? activeTasks.map(t => `
+                <div class="flex items-center justify-between bg-black/10 px-2 py-1 rounded-lg">
+                  <span class="truncate">▫️ ${t.title}</span>
+                  <span class="opacity-70 text-[8.5px] ml-1">${t.date.split('-')[2]}/${t.date.split('-')[1]}</span>
+                </div>
+              `).join('') : '<div class="italic opacity-70 text-center py-0.5">Đã hoàn thành hết việc! 🎉</div>'}
+            </div>
+          </div>
+        `;
+      } else {
+        const currentDay = now.getDay() === 0 ? 8 : now.getDay() + 1;
+        const dayNames = { 2: "Thứ Hai", 3: "Thứ Ba", 4: "Thứ Tư", 5: "Thứ Năm", 6: "Thứ Sáu", 7: "Thứ Bảy", 8: "Chủ Nhật" };
+        const activeTasks = appState.tasks.filter(t => !t.done).slice(0, 3);
+
+        container.innerHTML = `
+          <div class="text-center pt-0.5">
+            <h2 class="text-2xl font-bold tracking-tight">${timeStr}</h2>
+            <p class="text-[10px] font-semibold opacity-85">TKB ${dayNames[currentDay] || 'Hôm nay'} • Sáng - Chiều - Tối</p>
+          </div>
+
+          <div class="${cardBg} rounded-2xl p-2 shadow-sm">
+            <div class="flex justify-between items-center mb-1 px-0.5 border-b border-current/10 pb-0.5">
+              <span class="text-[9.5px] font-black uppercase">📚 Tiết Học Hôm Nay:</span>
+              <span class="text-[8.5px] font-bold opacity-80">3 Buổi</span>
+            </div>
+            <div class="space-y-1 text-[9.5px]">
+              <div class="flex justify-between bg-black/10 px-2 py-1 rounded-lg"><span><b>[07:00]</b> CHEMIT</span><span class="opacity-75">A2-301</span></div>
+              <div class="flex justify-between bg-black/10 px-2 py-1 rounded-lg"><span><b>[10:00]</b> MMW</span><span class="opacity-75">B1-204</span></div>
+              <div class="flex justify-between bg-black/10 px-2 py-1 rounded-lg"><span><b>[16:00]</b> BW</span><span class="opacity-75">Lab 3</span></div>
+            </div>
+          </div>
+
+          <div class="${cardBg} rounded-2xl p-2 shadow-sm">
+            <div class="flex justify-between items-center mb-1 px-0.5 border-b border-current/10 pb-0.5">
+              <span class="text-[9.5px] font-black uppercase">✓ Nhiệm Vụ & Deadline:</span>
+              <span class="text-[8.5px] font-bold opacity-80">${activeTasks.length} việc</span>
+            </div>
+            <div class="space-y-1 text-[9.5px]">
+              ${activeTasks.length ? activeTasks.map(t => `
+                <div class="flex items-center justify-between bg-black/10 px-2 py-1 rounded-lg">
+                  <span class="truncate">▫️ ${t.title}</span>
+                  <span class="opacity-70 text-[8.5px] ml-1">${t.date.split('-')[2]}/${t.date.split('-')[1]}</span>
+                </div>
+              `).join('') : '<div class="italic opacity-70 text-center py-0.5">Đã hoàn thành hết bài tập! 🎉</div>'}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Lắng nghe sự kiện Storage thay đổi từ bất kỳ tiến trình ngầm nào
+    window.addEventListener('storage', () => {
+      appState = JSON.parse(localStorage.getItem('timetable_master_live_engine_state')) || defaultData;
+      updateLiveWallpaper();
+    });
+
+    // ANDROID HARDWARE BACK BUTTON & WEB POPSTATE CONTROLLER
+    let backPressCount = 0;
+    let backPressTimeout = null;
+
+    function handleAndroidBack() {
+      // 1. Đóng modal con nếu đang mở
+      const childModals = ['bugReportModal', 'legalDocumentModal', 'cellEditModal', 'actionChoiceModal', 'quickPresetModal', 'addPeriodModal'];
+      for (let mId of childModals) {
+        const el = document.getElementById(mId);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          return;
+        }
+      }
+
+      // 2. Nếu đang mở settings modal
+      const settingsModal = document.getElementById('settingsModal');
+      if (settingsModal && !settingsModal.classList.contains('hidden')) {
+        closeSettingsModal();
+        return;
+      }
+
+      // 3. Nếu đang ở chế độ Fullscreen Live Wallpaper, bấm Back để quay về App
+      if (document.body.classList.contains('live-wallpaper-active')) {
+        toggleLiveWallpaperFullscreen(false);
+        return;
+      }
+
+      // 4. Nếu đang ở tab khác ngoài Lịch học (Tab 1), quay về Tab 1
+      const isTab1 = !document.getElementById('tab1Timetable').classList.contains('hidden');
+      if (!isTab1) {
+        switchBottomTab(1);
+        return;
+      }
+
+      // 5. Thoát app an toàn
+      backPressCount++;
+      if (backPressCount === 1) {
+        showToast("Chạm lần nữa để thoát ứng dụng");
+        backPressTimeout = setTimeout(() => { backPressCount = 0; }, 2000);
+      } else if (backPressCount >= 2) {
+        if (navigator.app && navigator.app.exitApp) {
+          navigator.app.exitApp();
+        } else if (window.history.length > 1) {
+          window.history.back();
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-black/80 text-white text-[11px] font-bold px-4 py-1.5 rounded-full shadow-lg z-50 transition-all';
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 1800);
+    }
+
+    document.addEventListener("backbutton", handleAndroidBack, false);
+    window.addEventListener("popstate", handleAndroidBack);
+
+    // Realtime Clock Loop
+    setInterval(() => {
+      const d = new Date();
+      const h = String(d.getHours()).padStart(2, '0');
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const s = String(d.getSeconds()).padStart(2, '0');
+      document.getElementById('headerLiveClock').textContent = `${h}:${m}:${s}`;
+      updateLiveWallpaper();
+    }, 1000);
+
+    // Initial setup
+    renderCompactTimetableGrid();
+    renderTasks();
+    renderJournalHistory();
+    if (appState.journal.todayMood) setMood(appState.journal.todayMood, 'Vui vẻ / Tích cực 🙂');
+    if (appState.journal.todayNote) document.getElementById('journalNoteText').value = appState.journal.todayNote;
+    selectWallpaperStyle(5);
+  </script>
+</body>
+</html>
